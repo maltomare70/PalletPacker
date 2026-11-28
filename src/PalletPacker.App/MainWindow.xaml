@@ -1,0 +1,304 @@
+﻿<Window x:Class="PalletPacker.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="http://helix-toolkit.org/wpf"
+        xmlns:local="clr-namespace:PalletPacker.App"
+        Title="Pallet Packer" Height="820" Width="1400" WindowStartupLocation="CenterScreen" WindowState="Maximized"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Resources>
+        <local:MmToCmConverter x:Key="Cm" />
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <Style TargetType="GroupBox">
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Padding" Value="6" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="Label">
+            <Setter Property="Padding" Value="0,0,8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="10,4" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+        </Style>
+
+        <!-- Icone della barra: font di sistema di Windows (Fluent su Windows 11, MDL2 su Windows 10). -->
+        <Style x:Key="ToolIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Style.Triggers>
+                <!-- Le icone colorate si attenuano quando la barra è disabilitata (calcolo in corso). -->
+                <DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType=Button}}" Value="False">
+                    <Setter Property="Opacity" Value="0.35" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource {x:Static ToolBar.ButtonStyleKey}}">
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Margin" Value="0,0,2,0" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+        <ToolBar DockPanel.Dock="Top" IsEnabled="{Binding IsIdle}">
+            <Button Style="{StaticResource ToolButton}" Click="New_Click" ToolTip="Nuovo progetto vuoto">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE7C3;" Foreground="#0078D4" />
+                    <TextBlock Text="Nuovo" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource ToolButton}" Click="Open_Click" ToolTip="Apri un file di progetto (JSON)">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE838;" Foreground="#C19C00" />
+                    <TextBlock Text="Apri…" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource ToolButton}" Click="Save_Click" ToolTip="Salva il progetto (JSON)">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE74E;" Foreground="#5B5FC7" />
+                    <TextBlock Text="Salva…" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Separator />
+            <Button Style="{StaticResource ToolButton}" Click="Export_Click" ToolTip="Esporta il piano di carico di tutta la spedizione (CSV)">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource ToolIcon}" Text="&#xEDE1;" Foreground="#107C10" />
+                    <TextBlock Text="Esporta piano (CSV)…" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <!-- Versione demo (temporanea, vedi Demo.cs): l'esempio è disponibile solo nella demo -->
+            <Separator Visibility="{Binding IsDemo, Converter={StaticResource BoolToVis}}" />
+            <Button Style="{StaticResource ToolButton}" Click="Sample_Click" ToolTip="Carica un esempio di pacchi"
+                    Visibility="{Binding IsDemo, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource ToolIcon}" Text="&#xEA80;" Foreground="#CA5010" />
+                    <TextBlock Text="Carica esempio" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </ToolBar>
+
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock Text="{Binding Status}" />
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <ProgressBar Width="220" Height="14" Minimum="0" Maximum="1" Value="{Binding Progress}" />
+            </StatusBarItem>
+        </StatusBar>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="660" MinWidth="380" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Pannello sinistro: dati -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Padding="8">
+                <StackPanel>
+                    <!-- Versione demo (temporanea, vedi Demo.cs) -->
+                    <Border Margin="0,0,0,8" Padding="8,6" CornerRadius="3"
+                            Visibility="{Binding IsDemo, Converter={StaticResource BoolToVis}}">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#FFF4CE" />
+                                <Setter Property="BorderBrush" Value="#E0B400" />
+                                <Setter Property="BorderThickness" Value="1" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsDemoOverLimit}" Value="True">
+                                        <Setter Property="Background" Value="#FDE7E9" />
+                                        <Setter Property="BorderBrush" Value="#C42B1C" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding DemoBanner}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </Border>
+
+                    <GroupBox Header="Spedizione" IsEnabled="{Binding IsIdle}">
+                        <StackPanel>
+                            <DockPanel>
+                                <Label DockPanel.Dock="Left" Content="Codice spedizione" FontWeight="SemiBold" />
+                                <Button DockPanel.Dock="Right" Content="Copia" Margin="6,0,0,0" Click="CopyShipmentCode_Click" />
+                                <Button DockPanel.Dock="Right" Content="Nuovo codice" Margin="6,0,0,0" Click="NewShipmentCode_Click"
+                                        ToolTip="Genera un nuovo codice (GUID)" />
+                                <TextBox Text="{Binding ShipmentCode, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" />
+                            </DockPanel>
+                            <TextBlock Margin="0,4,0,0" Foreground="Gray" TextWrapping="Wrap"
+                                       Text="Di solito arriva dal sistema esterno insieme al file e può essere un testo qualsiasi. Se è vuoto, al calcolo viene generato un GUID. È salvato nel file di progetto e riportato nell'export." />
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Pallet disponibili (si parte dal più grande)" IsEnabled="{Binding IsIdle}">
+                        <StackPanel>
+                            <DataGrid ItemsSource="{Binding PalletTypes}" AutoGenerateColumns="False"
+                                      CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column">
+                                <DataGrid.Columns>
+                                    <DataGridCheckBoxColumn Header="Usa" Binding="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}" Width="36" />
+                                    <DataGridTextColumn Header="Tipo" Binding="{Binding Name}" Width="*" />
+                                    <DataGridTextColumn Header="Lung. cm" Binding="{Binding LengthCm}" Width="62" />
+                                    <DataGridTextColumn Header="Larg. cm" Binding="{Binding WidthCm}" Width="62" />
+                                    <DataGridTextColumn Header="Alt. max carico cm" Binding="{Binding MaxHeightCm}" Width="110" />
+                                    <DataGridTextColumn Header="Peso max kg" Binding="{Binding MaxWeightKg}" Width="80" />
+                                    <DataGridTextColumn Header="Max n°" Binding="{Binding MaxCount}" Width="52">
+                                        <DataGridTextColumn.HeaderStyle>
+                                            <Style TargetType="DataGridColumnHeader">
+                                                <Setter Property="ToolTip" Value="Numero massimo di pallet di questo tipo nella spedizione · 0 = nessun limite" />
+                                            </Style>
+                                        </DataGridTextColumn.HeaderStyle>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                <Label Content="Appoggio minimo (%)" />
+                                <TextBox Width="60" Text="{Binding MinSupportPercent}" />
+                            </StackPanel>
+                            <TextBlock Margin="0,4,0,0" Foreground="Gray" TextWrapping="Wrap"
+                                       Text="I pacchi vengono distribuiti su più pallet: si riempie un pallet del tipo più grande alla volta; quando i pacchi rimasti entrano tutti in un pallet più piccolo, si usa quello. Togli la spunta «Usa» per escludere un tipo. «Max n°»: numero massimo di pallet di quel tipo (0 = nessun limite); raggiunto il limite si usano gli altri tipi." />
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Pacchi da caricare" IsEnabled="{Binding IsIdle}">
+                        <StackPanel>
+                            <DataGrid x:Name="BoxesGrid" ItemsSource="{Binding Boxes}" AutoGenerateColumns="False"
+                                      CanUserAddRows="False" HeadersVisibility="Column" MinHeight="180" MaxHeight="380"
+                                      SelectionMode="Extended" SelectionChanged="BoxesGrid_SelectionChanged">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="" Width="24" IsReadOnly="True">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Width="14" Height="14" Background="{Binding Brush}" BorderBrush="Black" BorderThickness="0.5" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Codice" Binding="{Binding Code}" Width="*" />
+                                    <DataGridTextColumn Header="Lung. cm" Binding="{Binding LengthCm}" Width="62" />
+                                    <DataGridTextColumn Header="Larg. cm" Binding="{Binding WidthCm}" Width="62" />
+                                    <DataGridTextColumn Header="Alt. cm" Binding="{Binding HeightCm}" Width="58" />
+                                    <DataGridTextColumn Header="Peso kg" Binding="{Binding WeightKg}" Width="58" />
+                                    <DataGridTextColumn Header="Q.tà" Binding="{Binding Quantity}" Width="44" />
+                                    <DataGridCheckBoxColumn Header="Lato alto" Binding="{Binding KeepUpright, UpdateSourceTrigger=PropertyChanged}" Width="62" />
+                                    <DataGridCheckBoxColumn Header="Obblig." Binding="{Binding Mandatory, UpdateSourceTrigger=PropertyChanged}" Width="52" />
+                                    <DataGridTextColumn Header="Strato" Binding="{Binding Layer}" Width="50">
+                                        <DataGridTextColumn.HeaderStyle>
+                                            <Style TargetType="DataGridColumnHeader">
+                                                <Setter Property="ToolTip" Value="0 = libero · 1 = sul pallet · 2 = secondo strato · …" />
+                                            </Style>
+                                        </DataGridTextColumn.HeaderStyle>
+                                    </DataGridTextColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Margin="0,4" Foreground="Gray" TextWrapping="Wrap"
+                                       Text="«Lato alto»: il pacco ruota solo sul piano orizzontale; se disattivato può essere coricato su qualsiasi faccia. «Obblig.»: tutti i pezzi devono essere caricati, prima di ogni altro obiettivo. «Strato»: 0 = libero, 1 = appoggiato sul pallet, 2 = sopra il primo strato, e così via." />
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <Button Content="+ Aggiungi" Click="AddBox_Click" />
+                                <Button Content="Rimuovi selezionati" Click="RemoveBox_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Calcolo">
+                        <StackPanel>
+                            <Grid IsEnabled="{Binding IsIdle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition /><RowDefinition /></Grid.RowDefinitions>
+                                <Label Content="Obiettivo" />
+                                <ComboBox Grid.Column="1" Margin="0,2" ItemsSource="{Binding Objectives}"
+                                          DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Objective}" />
+                                <Label Grid.Row="1" Content="Tempo di ottimizzazione per pallet (s)" />
+                                <TextBox Grid.Row="1" Grid.Column="1" Width="60" HorizontalAlignment="Left" Text="{Binding TimeLimitSeconds}" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button Content="Calcola spedizione" FontWeight="Bold" Padding="18,6" Click="Calculate_Click" IsEnabled="{Binding IsIdle}" />
+                                <Button Content="Interrompi" Click="Cancel_Click" IsEnabled="{Binding IsBusy}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Risultato spedizione">
+                        <StackPanel>
+                            <TextBlock Text="{Binding ShipmentSummary}" TextWrapping="Wrap" FontFamily="Consolas" />
+                            <ListBox Margin="0,6,0,0" MaxHeight="200" ItemsSource="{Binding PalletItems}"
+                                     SelectedItem="{Binding SelectedPallet, Mode=TwoWay}" DisplayMemberPath="Label"
+                                     Visibility="{Binding HasShipment, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
+                    </GroupBox>
+
+                    <GroupBox Header="Pallet selezionato">
+                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" FontFamily="Consolas" />
+                    </GroupBox>
+
+                    <GroupBox Header="Piano di carico del pallet (seleziona una riga per trovare il pacco nel 3D)">
+                        <DataGrid x:Name="PlanGrid" ItemsSource="{Binding Result.Placements}" AutoGenerateColumns="False"
+                                  IsReadOnly="True" SelectionMode="Single" HeadersVisibility="Column" MaxHeight="300"
+                                  SelectedItem="{Binding SelectedPlacement, Mode=TwoWay}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="N°" Binding="{Binding Sequence}" Width="40" />
+                                <DataGridTextColumn Header="Codice" Binding="{Binding Type.Code}" Width="*" />
+                                <DataGridTextColumn Header="Strato" Binding="{Binding Layer}" Width="50" />
+                                <DataGridTextColumn Header="X cm" Binding="{Binding X, Converter={StaticResource Cm}}" Width="50" />
+                                <DataGridTextColumn Header="Y cm" Binding="{Binding Y, Converter={StaticResource Cm}}" Width="50" />
+                                <DataGridTextColumn Header="Z cm" Binding="{Binding Z, Converter={StaticResource Cm}}" Width="50" />
+                                <DataGridTextColumn Header="Lung." Binding="{Binding Dx, Converter={StaticResource Cm}}" Width="48" />
+                                <DataGridTextColumn Header="Larg." Binding="{Binding Dy, Converter={StaticResource Cm}}" Width="48" />
+                                <DataGridTextColumn Header="Alt." Binding="{Binding Dz, Converter={StaticResource Cm}}" Width="48" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </GroupBox>
+                </StackPanel>
+            </ScrollViewer>
+
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="#DDD" />
+
+            <!-- Vista 3D -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <h:HelixViewport3D x:Name="Viewport" ShowCoordinateSystem="True" ShowViewCube="True"
+                                   ZoomExtentsWhenLoaded="True" IsHeadLightEnabled="True"
+                                   PreviewMouseLeftButtonDown="Viewport_PreviewMouseLeftButtonDown"
+                                   PreviewMouseLeftButtonUp="Viewport_PreviewMouseLeftButtonUp">
+                    <h:HelixViewport3D.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#F4F6F8" Offset="0" />
+                            <GradientStop Color="#D9DEE4" Offset="1" />
+                        </LinearGradientBrush>
+                    </h:HelixViewport3D.Background>
+                    <h:DefaultLights />
+                    <ModelVisual3D x:Name="SceneRoot" />
+                </h:HelixViewport3D>
+                <TextBlock Margin="10" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="#555"
+                           Text="Clic su un pacco: seleziona · Trascina col sinistro: ruota · Rotella: zoom · Destro: sposta · Esc: deseleziona" />
+                <TextBlock Margin="10" VerticalAlignment="Top" HorizontalAlignment="Right" FontSize="15" FontWeight="SemiBold"
+                           Foreground="#333" Text="{Binding PalletCaption}" />
+
+                <Border Margin="10,34,10,10" VerticalAlignment="Top" HorizontalAlignment="Left" Padding="10,8"
+                        Background="#EEFFFFFF" BorderBrush="#FF00A0" BorderThickness="2" CornerRadius="4"
+                        Visibility="{Binding IsSelectionActive, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="✕" Padding="6,0" Margin="12,0,0,0" VerticalAlignment="Top"
+                                ToolTip="Deseleziona (Esc)" Click="ClearSelection_Click" />
+                        <TextBlock Text="{Binding SelectionInfo}" FontFamily="Consolas" />
+                    </DockPanel>
+                </Border>
+
+                <DockPanel Grid.Row="1" Margin="10,6">
+                    <Button DockPanel.Dock="Right" Content="Inquadra" Click="ZoomExtents_Click" Margin="8,0,0,0" />
+                    <TextBlock DockPanel.Dock="Left" Width="200" VerticalAlignment="Center" Text="{Binding VisibleLabel}" />
+                    <Slider Minimum="0" Maximum="{Binding MaxVisible}" Value="{Binding VisibleCount}"
+                            IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center"
+                            ValueChanged="Slider_ValueChanged" />
+                </DockPanel>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

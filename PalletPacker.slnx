@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PalletPacker.App/PalletPacker.App.csproj" />
+    <Project Path="src/PalletPacker.Core/PalletPacker.Core.csproj" />
+    <Project Path="src/PalletPacker.Web/PalletPacker.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PalletPacker.Tests/PalletPacker.Tests.csproj" />
+  </Folder>
+</Solution>

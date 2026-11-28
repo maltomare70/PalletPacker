@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Formati numerici italiani anche con il browser in un'altra lingua: dati ICU europei (include it-IT). -->
+    <BlazorIcuDataFileName>icudt_EFIGS.dat</BlazorIcuDataFileName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.15" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.15" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PalletPacker.Core\PalletPacker.Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    VERSIONE DEMO (temporanea): limita il carico a pochi pacchi, vedi Demo.cs.
+    Versione completa senza toccare il codice:  dotnet publish -p:DemoMode=false
+    Attenzione: nel browser il limite è solo un'indicazione, chi scarica l'app può aggirarlo.
+  -->
+  <PropertyGroup>
+    <DemoMode Condition="'$(DemoMode)' == ''">true</DemoMode>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(DemoMode)' == 'true'">
+    <DefineConstants>$(DefineConstants);DEMO</DefineConstants>
+  </PropertyGroup>
+
+</Project>

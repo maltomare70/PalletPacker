@@ -1,0 +1,231 @@
+﻿@page "/"
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<PageTitle>@Demo.Title</PageTitle>
+
+<div class="shell">
+    <header class="toolbar">
+        <span class="brand">Pallet Packer</span>
+        <button class="tool" disabled="@IsBusy" @onclick="NewProject" title="Nuovo progetto vuoto">Nuovo</button>
+        <label class="tool @(IsBusy ? "disabled" : "")" title="Apri un file di progetto (JSON)">
+            Apri…
+            <InputFile accept=".json" OnChange="OpenFile" disabled="@IsBusy" />
+        </label>
+        <button class="tool" disabled="@IsBusy" @onclick="SaveFile" title="Salva il progetto (JSON)">Salva…</button>
+        <span class="sep"></span>
+        <button class="tool" disabled="@IsBusy" @onclick="ExportCsv" title="Esporta il piano di carico di tutta la spedizione (CSV)">Esporta piano (CSV)…</button>
+        @* Versione demo (temporanea, vedi Demo): l'esempio è disponibile solo nella demo *@
+        @if (Demo.IsActive)
+        {
+            <span class="sep"></span>
+            <button class="tool" disabled="@IsBusy" @onclick="LoadSample" title="Carica un esempio di pacchi">Carica esempio</button>
+        }
+    </header>
+
+    <main class="workspace">
+        <section class="panel">
+            @* Versione demo (temporanea, vedi Demo) *@
+            @if (Demo.IsActive)
+            {
+                <div class="banner @(IsDemoOverLimit ? "over" : "")">
+                    VERSIONE DEMO: massimo @Demo.MaxBoxes pacchi in totale · inseriti: @TotalQuantity
+                    @if (IsDemoOverLimit) { <span>→ riduci le quantità di @(TotalQuantity - Demo.MaxBoxes)</span> }
+                </div>
+            }
+
+            <fieldset class="group" disabled="@IsBusy">
+                <legend>Spedizione</legend>
+                <div class="row">
+                    <label class="strong" for="code">Codice spedizione</label>
+                    <input id="code" class="mono grow" @bind="ShipmentCode" @bind:event="oninput" @bind:after="OnShipmentCodeChanged" />
+                    <button @onclick="NewShipmentCode" title="Genera un nuovo codice (GUID)">Nuovo codice</button>
+                    <button @onclick="CopyShipmentCode">Copia</button>
+                </div>
+                <p class="hint">Di solito arriva dal sistema esterno insieme al file e può essere un testo qualsiasi. Se è vuoto, al calcolo viene generato un GUID. È salvato nel file di progetto e riportato nell'export.</p>
+            </fieldset>
+
+            <fieldset class="group" disabled="@IsBusy">
+                <legend>Pallet disponibili (si parte dal più grande)</legend>
+                <div class="table-wrap">
+                    <table class="grid">
+                        <thead>
+                            <tr>
+                                <th>Usa</th><th>Tipo</th><th>Lung. cm</th><th>Larg. cm</th><th>Alt. max carico cm</th><th>Peso max kg</th>
+                                <th title="Numero massimo di pallet di questo tipo nella spedizione · 0 = nessun limite">Max n°</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in PalletTypes)
+                            {
+                                <tr>
+                                    <td class="c"><input type="checkbox" @bind="p.Enabled" /></td>
+                                    <td class="name"><input @bind="p.Name" /></td>
+                                    <td><input type="number" step="any" min="0" @bind="p.LengthCm" /></td>
+                                    <td><input type="number" step="any" min="0" @bind="p.WidthCm" /></td>
+                                    <td><input type="number" step="any" min="0" @bind="p.MaxHeightCm" /></td>
+                                    <td><input type="number" step="any" min="0" @bind="p.MaxWeightKg" /></td>
+                                    <td><input type="number" step="1" min="0" @bind="p.MaxCount" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="row">
+                    <label for="support">Appoggio minimo (%)</label>
+                    <input id="support" class="num" type="number" step="any" min="0" max="100" @bind="MinSupportPercent" />
+                </div>
+                <p class="hint">I pacchi vengono distribuiti su più pallet: si riempie un pallet del tipo più grande alla volta; quando i pacchi rimasti entrano tutti in un pallet più piccolo, si usa quello. Togli la spunta «Usa» per escludere un tipo. «Max n°»: numero massimo di pallet di quel tipo (0 = nessun limite); raggiunto il limite si usano gli altri tipi.</p>
+            </fieldset>
+
+            <fieldset class="group" disabled="@IsBusy">
+                <legend>Pacchi da caricare</legend>
+                <div class="table-wrap tall">
+                    <table class="grid">
+                        <thead>
+                            <tr>
+                                <th title="Spunta per rimuovere, o una sola riga per evidenziare il tipo nel 3D">Sel.</th>
+                                <th></th><th>Codice</th><th>Lung. cm</th><th>Larg. cm</th><th>Alt. cm</th><th>Peso kg</th><th>Q.tà</th>
+                                <th>Lato alto</th><th>Obblig.</th>
+                                <th title="0 = libero · 1 = sul pallet · 2 = secondo strato · …">Strato</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 0; i < Boxes.Count; i++)
+                            {
+                                var b = Boxes[i];
+                                <tr class="@(b.Selected ? "selected" : "")">
+                                    <td class="c"><input type="checkbox" @bind="b.Selected" @bind:after="OnBoxSelectionChanged" /></td>
+                                    <td class="c"><span class="swatch" style="background:@Palette.For(i)"></span></td>
+                                    <td class="name"><input @bind="b.Code" /></td>
+                                    <td><input type="number" step="any" min="0" @bind="b.LengthCm" /></td>
+                                    <td><input type="number" step="any" min="0" @bind="b.WidthCm" /></td>
+                                    <td><input type="number" step="any" min="0" @bind="b.HeightCm" /></td>
+                                    <td><input type="number" step="any" min="0" @bind="b.WeightKg" /></td>
+                                    <td><input type="number" step="1" min="0" @bind="b.Quantity" /></td>
+                                    <td class="c"><input type="checkbox" @bind="b.KeepUpright" /></td>
+                                    <td class="c"><input type="checkbox" @bind="b.Mandatory" /></td>
+                                    <td><input type="number" step="1" min="0" @bind="b.Layer" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="hint">«Lato alto»: il pacco ruota solo sul piano orizzontale; se disattivato può essere coricato su qualsiasi faccia. «Obblig.»: tutti i pezzi devono essere caricati, prima di ogni altro obiettivo. «Strato»: 0 = libero, 1 = appoggiato sul pallet, 2 = sopra il primo strato, e così via.</p>
+                <div class="row">
+                    <button @onclick="AddBox">+ Aggiungi</button>
+                    <button @onclick="RemoveSelectedBoxes" disabled="@(!Boxes.Any(b => b.Selected))">Rimuovi selezionati</button>
+                </div>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Calcolo</legend>
+                <div class="form">
+                    <label for="objective">Obiettivo</label>
+                    <select id="objective" @bind="Objective" disabled="@IsBusy">
+                        <option value="@Objective.MaxCount">Massimo numero di pacchi</option>
+                        <option value="@Objective.MaxVolume">Massimo volume caricato</option>
+                    </select>
+                    <label for="time">Tempo di ottimizzazione per pallet (s)</label>
+                    <input id="time" class="num" type="number" step="1" min="0" max="600" @bind="TimeLimitSeconds" disabled="@IsBusy" />
+                </div>
+                <div class="row">
+                    <button class="primary" @onclick="Calculate" disabled="@IsBusy">Calcola spedizione</button>
+                    <button @onclick="Cancel" disabled="@(!IsBusy)">Interrompi</button>
+                </div>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Risultato spedizione</legend>
+                <pre class="summary">@ShipmentSummary</pre>
+                @if (Shipment is { } s)
+                {
+                    <ul class="pallet-list">
+                        @foreach (var sp in s.Pallets)
+                        {
+                            var number = sp.Number;
+                            <li class="@(SelectedPallet == sp ? "selected" : "")" @onclick="() => SelectPallet(number)">@PalletLabel(sp, s.Pallets.Count)</li>
+                        }
+                    </ul>
+                }
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Pallet selezionato</legend>
+                <pre class="summary">@PalletSummary</pre>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>Piano di carico del pallet (seleziona una riga per trovare il pacco nel 3D)</legend>
+                <div class="table-wrap tall">
+                    <table class="grid plan">
+                        <thead>
+                            <tr><th>N°</th><th>Codice</th><th>Strato</th><th>X cm</th><th>Y cm</th><th>Z cm</th><th>Lung.</th><th>Larg.</th><th>Alt.</th></tr>
+                        </thead>
+                        <tbody>
+                            @if (Result is { } r)
+                            {
+                                @foreach (var p in r.Placements)
+                                {
+                                    var placement = p;
+                                    <tr id="plan-@p.Sequence" class="@(ReferenceEquals(p, SelectedPlacement) ? "selected" : "")" @onclick="() => SelectPlacement(placement)">
+                                        <td>@p.Sequence</td><td>@p.Type.Code</td><td>@p.Layer</td>
+                                        <td>@Cm(p.X)</td><td>@Cm(p.Y)</td><td>@Cm(p.Z)</td>
+                                        <td>@Cm(p.Dx)</td><td>@Cm(p.Dy)</td><td>@Cm(p.Dz)</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </fieldset>
+        </section>
+
+        <section class="viewer">
+            <div class="viewport" @ref="viewportElement"></div>
+            <div class="overlay help">Clic su un pacco: seleziona · Trascina col sinistro: ruota · Rotella: zoom · Destro: sposta · Esc: deseleziona</div>
+            @if (PalletCaption is { } caption)
+            {
+                <div class="overlay caption">@caption</div>
+            }
+            @if (SelectionInfo is { } info)
+            {
+                <div class="overlay selection">
+                    <pre>@info</pre>
+                    <button title="Deseleziona (Esc)" @onclick="ClearSelection">✕</button>
+                </div>
+            }
+            <div class="viewer-bar">
+                <span class="seq">Sequenza di carico: @VisibleCount / @MaxVisible</span>
+                <input type="range" min="0" max="@MaxVisible" step="1" value="@VisibleCount" @oninput="OnSliderInput" disabled="@(MaxVisible == 0)" />
+                <button @onclick="() => ZoomExtents(true)">Inquadra</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="statusbar">
+        <span class="status">@Status</span>
+        <progress max="1" value="@ProgressValue"></progress>
+    </footer>
+</div>
+
+@if (Dialog is { } d)
+{
+    <div class="modal-backdrop" @onclick="CloseDialog">
+        <div class="modal @d.Kind" @onclick:stopPropagation="true" role="dialog" aria-modal="true">
+            <h2>@d.Title</h2>
+            <pre>@d.Text</pre>
+            <div class="modal-actions">
+                @if (d.OnConfirm is not null)
+                {
+                    <button @onclick="CloseDialog">No</button>
+                    <button class="primary" @onclick="ConfirmDialog">Sì</button>
+                }
+                else
+                {
+                    <button class="primary" @onclick="CloseDialog">OK</button>
+                }
+            </div>
+        </div>
+    </div>
+}

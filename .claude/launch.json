@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/PalletPacker.Web", "--launch-profile", "http", "--no-launch-browser"],
+      "port": 5218
+    },
+    {
+      "name": "web-full",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/PalletPacker.Web", "--launch-profile", "http", "--no-launch-browser", "-p:DemoMode=false"],
+      "port": 5218
+    }
+  ]
+}
