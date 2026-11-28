@@ -1,0 +1,24 @@
+# Blueprint Render: pubblica PalletPacker.Web (Blazor WebAssembly) come sito statico.
+# Su Render: New → Blueprint → scegli questo repository.
+services:
+  - type: web
+    runtime: static
+    name: palletpacker
+    branch: main
+    # L'ambiente di build di Render non ha .NET: installa l'SDK 10 e pubblica.
+    # Per la versione completa (senza limite demo) aggiungi: -p:DemoMode=false
+    buildCommand: >-
+      curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --channel 10.0 --install-dir ./.dotnet &&
+      ./.dotnet/dotnet publish src/PalletPacker.Web/PalletPacker.Web.csproj -c Release -o out
+    staticPublishPath: out/wwwroot
+    # Ripubblica solo quando cambia il codice del sito.
+    buildFilter:
+      paths:
+        - src/PalletPacker.Web/**
+        - src/PalletPacker.Core/**
+        - render.yaml
+    routes:
+      # Routing lato client di Blazor: ogni URL serve index.html.
+      - type: rewrite
+        source: /*
+        destination: /index.html
