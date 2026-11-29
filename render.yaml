@@ -6,7 +6,7 @@ services:
     name: palletpacker
     branch: main
     # L'ambiente di build di Render non ha .NET: installa l'SDK 10 e pubblica.
-    # Per la versione completa (senza limite demo) aggiungi: -p:DemoMode=false
+    # Per la versione demo (con limite di pacchi) aggiungi: -p:DemoMode=true
     buildCommand: >-
       curl -sSL https://dot.net/v1/dotnet-install.sh | bash /dev/stdin --channel 10.0 --install-dir ./.dotnet &&
       ./.dotnet/dotnet publish src/PalletPacker.Web/PalletPacker.Web.csproj -c Release -o out
@@ -17,6 +17,13 @@ services:
         - src/PalletPacker.Web/**
         - src/PalletPacker.Core/**
         - render.yaml
+    # Dopo ogni deploy il browser deve usare subito la versione nuova:
+    # «no-cache» non vieta la cache, obbliga a ricontrollare il file a ogni caricamento.
+    # Se non è cambiato il server risponde 304 (nessun download), altrimenti manda quello nuovo.
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
     routes:
       # Routing lato client di Blazor: ogni URL serve index.html.
       - type: rewrite
