@@ -25,7 +25,11 @@ services:
         name: Cache-Control
         value: no-cache
     routes:
-      # Routing lato client di Blazor: ogni URL serve index.html.
+      # La home (/) è la pagina di presentazione statica wwwroot/index.html.
+      # L'applicazione Blazor è in /app/: i suoi indirizzi servono app/index.html (routing lato client).
       - type: rewrite
-        source: /*
-        destination: /index.html
+        source: /app/*
+        destination: /app/index.html
+      - type: rewrite
+        source: /app
+        destination: /app/index.html

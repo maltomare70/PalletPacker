@@ -1,4 +1,6 @@
-﻿@page "/"
+﻿@page "/app"
+@* Stesso componente anche per /app/index.html: è l'indirizzo usato in locale con «dotnet run» (vedi wwwroot/index.html). *@
+@page "/app/index.html"
 @implements IAsyncDisposable
 @inject IJSRuntime JS
 

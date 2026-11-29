@@ -40,7 +40,13 @@ La versione web ha la stessa demo, con lo stesso interruttore (`-p:DemoMode=fals
 
 `src/PalletPacker.Web` è un sito **statico** (Blazor WebAssembly): il Core C# gira nel browser, non serve un server applicativo. Stesse funzioni dell'app desktop: tabelle pallet e pacchi, calcolo con avanzamento e «Interrompi», elenco pallet, piano di carico, vista 3D con selezione dei pacchi (three.js), Apri/Salva del file di progetto JSON, export CSV.
 
-Prova in locale (http://localhost:5218):
+Il sito ha due parti:
+- **Home** (`/`): pagina di presentazione statica, `wwwroot/index.html`, ricavata da `docs/pallet-packer.html` con in più i pulsanti «Apri l'applicazione». Si apre subito, senza scaricare l'app.
+- **Applicazione** (`/app/`): l'app Blazor, pagina ospite `wwwroot/app/index.html`.
+
+Se si modifica `docs/pallet-packer.html`, va riportata la modifica anche in `wwwroot/index.html`.
+
+Prova in locale (http://localhost:5218; l'app è su http://localhost:5218/app/index.html, perché il server di sviluppo rimanda alla home tutti gli indirizzi che non sono file):
 
 ```powershell
 dotnet run --project src/PalletPacker.Web
@@ -56,13 +62,14 @@ Il sito da caricare è la cartella `publish/web/wwwroot` (circa 2,5 MB scaricati
 
 **Su Cloudflare Pages, con accesso riservato:**
 1. Cloudflare → *Workers & Pages* → *Create* → *Pages* → *Upload assets*: si carica la cartella `wwwroot`. Il sito risponde su `https://<nome>.pages.dev`.
+   Pages serve da solo `app/index.html` per l'indirizzo `/app/`; per gli altri indirizzi `/app/...` la home rimanda all'app.
 2. Cloudflare *Zero Trust* → *Access* → *Applications* → *Add an application* → *Self-hosted*, dominio `<nome>.pages.dev`. Nella policy si mettono le email autorizzate (o il dominio aziendale). Gratis fino a 50 utenti.
 3. Chi apre il sito deve prima inserire la sua email e il codice che riceve; gli altri non scaricano nemmeno l'app.
 
 Per aggiornare il sito si ripete la pubblicazione e si carica una nuova versione nello stesso progetto Pages.
 
 Note:
-- **three.js** (vista 3D) viene caricato da cdn.jsdelivr.net, versione fissata in `wwwroot/index.html`. Senza quel CDN il calcolo funziona, ma mancano la vista 3D, Salva, Esporta e Copia.
+- **three.js** (vista 3D) viene caricato da cdn.jsdelivr.net, versione fissata in `wwwroot/app/index.html`. Senza quel CDN il calcolo funziona, ma mancano la vista 3D, Salva, Esporta e Copia.
 - Nel browser il calcolo gira in un solo thread: l'ottimizzatore cede il controllo ogni 50 ms (`ShipmentOptimizer.OptimizeAsync`), così la pagina resta reattiva. Fa meno tentativi al secondo dell'app desktop. Se la scheda va in secondo piano il browser la rallenta: meglio restare sulla pagina durante il calcolo.
 - Apri/Salva usano il caricamento e il download del browser: il file salvato si chiama sempre `carico.pallet.json` e finisce nella cartella Download.
 
