@@ -9,19 +9,19 @@
 <div class="shell">
     <header class="toolbar">
         <span class="brand">Pallet Packer</span>
-        <button class="tool" disabled="@IsBusy" @onclick="NewProject" title="Nuovo progetto vuoto">Nuovo</button>
+        <button class="tool" disabled="@IsBusy" @onclick="NewProject" title="Nuovo progetto vuoto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6M9 15h6"/></svg>Nuovo</button>
         <label class="tool @(IsBusy ? "disabled" : "")" title="Apri un file di progetto (JSON)">
-            Apri…
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Apri…
             <InputFile accept=".json" OnChange="OpenFile" disabled="@IsBusy" />
         </label>
-        <button class="tool" disabled="@IsBusy" @onclick="SaveFile" title="Salva il progetto (JSON)">Salva…</button>
+        <button class="tool" disabled="@IsBusy" @onclick="SaveFile" title="Salva il progetto (JSON)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>Salva…</button>
         <span class="sep"></span>
-        <button class="tool" disabled="@IsBusy" @onclick="ExportCsv" title="Esporta il piano di carico di tutta la spedizione (CSV)">Esporta piano (CSV)…</button>
+        <button class="tool" disabled="@IsBusy" @onclick="ExportCsv" title="Esporta il piano di carico di tutta la spedizione (CSV)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Esporta piano (CSV)…</button>
         @* Versione demo (temporanea, vedi Demo): l'esempio è disponibile solo nella demo *@
         @if (Demo.IsActive)
         {
             <span class="sep"></span>
-            <button class="tool" disabled="@IsBusy" @onclick="LoadSample" title="Carica un esempio di pacchi">Carica esempio</button>
+            <button class="tool" disabled="@IsBusy" @onclick="LoadSample" title="Carica un esempio di pacchi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Carica esempio</button>
         }
     </header>
 
@@ -115,8 +115,8 @@
                 </div>
                 <p class="hint">«Lato alto»: il pacco ruota solo sul piano orizzontale; se disattivato può essere coricato su qualsiasi faccia. «Obblig.»: tutti i pezzi devono essere caricati, prima di ogni altro obiettivo. «Strato»: 0 = libero, 1 = appoggiato sul pallet, 2 = sopra il primo strato, e così via.</p>
                 <div class="row">
-                    <button @onclick="AddBox">+ Aggiungi</button>
-                    <button @onclick="RemoveSelectedBoxes" disabled="@(!Boxes.Any(b => b.Selected))">Rimuovi selezionati</button>
+                    <button class="add" @onclick="AddBox">+ Aggiungi</button>
+                    <button class="remove" @onclick="RemoveSelectedBoxes" disabled="@(!Boxes.Any(b => b.Selected))">Rimuovi selezionati</button>
                 </div>
             </fieldset>
 

@@ -42,6 +42,11 @@ button, .tool {
 button:hover:not(:disabled), .tool:hover:not(.disabled) { border-color: var(--accent); }
 button:disabled, .tool.disabled { opacity: .45; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; padding: 6px 18px; }
+/* Aggiungi (verde) e Rimuovi selezionati (rosso, solo quando abilitato) */
+button.add { background: #1a7f37; border-color: #1a7f37; color: #fff; font-weight: 600; }
+button.add:hover:not(:disabled) { background: #116329; border-color: #116329; }
+button.remove:not(:disabled) { background: #c42b1c; border-color: #c42b1c; color: #fff; font-weight: 600; }
+button.remove:hover:not(:disabled) { background: #a32317; border-color: #a32317; }
 
 /* ---- Struttura ---- */
 .shell { display: flex; flex-direction: column; height: 100%; }
@@ -51,7 +56,8 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
     padding: 6px 10px; background: var(--surface); border-bottom: 1px solid var(--border);
 }
 .toolbar .brand { font-weight: 700; margin-right: 12px; }
-.toolbar .tool { border-color: transparent; background: transparent; }
+.toolbar .tool { border-color: transparent; background: transparent; display: inline-flex; align-items: center; gap: 6px; }
+.toolbar .tool svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .toolbar .tool:hover:not(:disabled):not(.disabled) { background: var(--bg); border-color: var(--border); }
 .toolbar .sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
 .toolbar label.tool { position: relative; overflow: hidden; }

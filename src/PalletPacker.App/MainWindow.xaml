@@ -25,6 +25,64 @@
             <Setter Property="Margin" Value="0,0,6,0" />
         </Style>
 
+        <!-- Pulsanti pieni colorati: il template standard ignora Background al passaggio del mouse. -->
+        <ControlTemplate x:Key="FilledButtonTemplate" TargetType="Button">
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+            </Border>
+        </ControlTemplate>
+        <!-- «+ Aggiungi»: verde -->
+        <Style x:Key="AddButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Template" Value="{StaticResource FilledButtonTemplate}" />
+            <Setter Property="Background" Value="#1A7F37" />
+            <Setter Property="BorderBrush" Value="#1A7F37" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#116329" />
+                    <Setter Property="BorderBrush" Value="#116329" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#0D4F21" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <!-- «Rimuovi selezionati»: rosso solo quando è abilitato (almeno un pacco selezionato) -->
+        <Style x:Key="RemoveButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedItem, ElementName=BoxesGrid}" Value="{x:Null}">
+                    <Setter Property="IsEnabled" Value="False" />
+                </DataTrigger>
+                <Trigger Property="IsEnabled" Value="True">
+                    <Setter Property="Template" Value="{StaticResource FilledButtonTemplate}" />
+                    <Setter Property="Background" Value="#C42B1C" />
+                    <Setter Property="BorderBrush" Value="#C42B1C" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                </Trigger>
+                <MultiTrigger>
+                    <MultiTrigger.Conditions>
+                        <Condition Property="IsEnabled" Value="True" />
+                        <Condition Property="IsMouseOver" Value="True" />
+                    </MultiTrigger.Conditions>
+                    <Setter Property="Background" Value="#A32317" />
+                    <Setter Property="BorderBrush" Value="#A32317" />
+                </MultiTrigger>
+                <MultiTrigger>
+                    <MultiTrigger.Conditions>
+                        <Condition Property="IsEnabled" Value="True" />
+                        <Condition Property="IsPressed" Value="True" />
+                    </MultiTrigger.Conditions>
+                    <Setter Property="Background" Value="#861C12" />
+                </MultiTrigger>
+            </Style.Triggers>
+        </Style>
+
         <!-- Icone della barra: font di sistema di Windows (Fluent su Windows 11, MDL2 su Windows 10). -->
         <Style x:Key="ToolIcon" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets" />
@@ -196,8 +254,8 @@
                             <TextBlock Margin="0,4" Foreground="Gray" TextWrapping="Wrap"
                                        Text="«Lato alto»: il pacco ruota solo sul piano orizzontale; se disattivato può essere coricato su qualsiasi faccia. «Obblig.»: tutti i pezzi devono essere caricati, prima di ogni altro obiettivo. «Strato»: 0 = libero, 1 = appoggiato sul pallet, 2 = sopra il primo strato, e così via." />
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                <Button Content="+ Aggiungi" Click="AddBox_Click" />
-                                <Button Content="Rimuovi selezionati" Click="RemoveBox_Click" />
+                                <Button Content="+ Aggiungi" Style="{StaticResource AddButton}" Click="AddBox_Click" />
+                                <Button Content="Rimuovi selezionati" Style="{StaticResource RemoveButton}" Click="RemoveBox_Click" />
                             </StackPanel>
                         </StackPanel>
                     </GroupBox>
