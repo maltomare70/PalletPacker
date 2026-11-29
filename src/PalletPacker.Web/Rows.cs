@@ -4,7 +4,7 @@ namespace PalletPacker.Web;
 
 /// <summary>
 /// Limitazioni della versione demo (temporanea).
-/// Attiva di default; si disattiva compilando con  -p:DemoMode=false  (vedi PalletPacker.Web.csproj).
+/// Disattivata di default; si attiva compilando con  -p:DemoMode=true  (vedi PalletPacker.Web.csproj).
 /// </summary>
 public static class Demo
 {

@@ -18,12 +18,12 @@
   </ItemGroup>
 
   <!--
-    VERSIONE DEMO (temporanea): limita il carico a pochi pacchi, vedi Demo.cs.
-    Versione completa senza toccare il codice:  dotnet publish -p:DemoMode=false
+    VERSIONE DEMO: limita il carico a pochi pacchi, vedi Demo in Rows.cs.
+    Disattivata di default nella versione web: per riattivarla  dotnet publish -p:DemoMode=true
     Attenzione: nel browser il limite è solo un'indicazione, chi scarica l'app può aggirarlo.
   -->
   <PropertyGroup>
-    <DemoMode Condition="'$(DemoMode)' == ''">true</DemoMode>
+    <DemoMode Condition="'$(DemoMode)' == ''">false</DemoMode>
   </PropertyGroup>
   <PropertyGroup Condition="'$(DemoMode)' == 'true'">
     <DefineConstants>$(DefineConstants);DEMO</DefineConstants>
