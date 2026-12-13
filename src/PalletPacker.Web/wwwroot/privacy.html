@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy e cookie – Pallet Packer</title>
+<meta name="description" content="Informativa sul trattamento dei dati personali e sull'uso dei cookie del sito Pallet Packer.">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f6f8fb; --surface: #ffffff; --surface-2: #eef3f8; --text: #0f172a; --muted: #526077;
+    --border: #dbe3ec; --accent: #0d9488; --accent-strong: #0f766e; --accent-soft: #ccfbf1;
+    --hero-1: #0f172a; --hero-2: #13314a; --hero-3: #0f4c4a;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .06);
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120; --surface: #111a2e; --surface-2: #16213a; --text: #e5edf7; --muted: #9aa8bd;
+      --border: #22304a; --accent: #2dd4bf; --accent-strong: #5eead4; --accent-soft: #123b3a;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; line-height: 1.25; margin: 0; }
+  a { color: var(--accent-strong); }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 24px; }
+
+  header.top {
+    color: #fff; padding: 48px 0 40px;
+    background: linear-gradient(135deg, var(--hero-1) 0%, var(--hero-2) 55%, var(--hero-3) 100%);
+  }
+  header.top a.back { color: #c7f9ec; text-decoration: none; font-size: .95rem; }
+  header.top a.back:hover { text-decoration: underline; }
+  header.top h1 { margin-top: 14px; font-size: clamp(2rem, 1.5rem + 2vw, 2.8rem); font-weight: 650; letter-spacing: -.02em; }
+  header.top p { margin: 10px 0 0; color: #b6c3d6; }
+
+  main { padding: 40px 0 56px; }
+  nav.toc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 22px; box-shadow: var(--shadow); }
+  nav.toc ol { margin: 6px 0 0; padding-left: 1.3em; }
+  section { margin-top: 40px; }
+  h2 { font-size: 1.45rem; font-weight: 650; margin-bottom: 12px; }
+  h3 { font-size: 1.08rem; font-weight: 650; margin: 22px 0 8px; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 1.3em; }
+  li { margin: 4px 0; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); margin: 12px 0 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 650; background: var(--surface-2); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  code { font-family: "Cascadia Code", Consolas, Menlo, monospace; font-size: .88em; background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: .05em .35em; }
+
+  .note { padding: 14px 18px; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 10px 10px 0; color: var(--muted); font-size: .96rem; margin: 12px 0 16px; }
+  .todo { background: #fef3c7; color: #78350f; border-radius: 4px; padding: 0 .3em; }
+  .btn {
+    display: inline-block; font: inherit; font-weight: 650; padding: 10px 20px; border-radius: 10px; cursor: pointer;
+    border: 0; background: var(--accent); color: #fff;
+  }
+  .btn:hover { background: var(--accent-strong); }
+  .btn:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 3px; }
+
+  footer { padding: 28px 0 40px; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--border); }
+  @media print { header.top { color: #000; background: none; } header.top p, header.top a.back { color: #000; } .btn { display: none; } }
+</style>
+<script type="module" src="js/firebase.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="back" href="./">← Torna a Pallet Packer</a>
+    <h1>Informativa privacy e cookie</h1>
+    <p>Ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR) e dell'art. 122 del D.Lgs. 196/2003 (Codice privacy).<br>
+       Ultimo aggiornamento: 13 dicembre 2026.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <nav class="toc" aria-label="Indice">
+    <b>In questa pagina</b>
+    <ol>
+      <li><a href="#titolare">Titolare del trattamento</a></li>
+      <li><a href="#dati">Quali dati trattiamo</a></li>
+      <li><a href="#cookie">Cookie e strumenti simili</a></li>
+      <li><a href="#terzi">Destinatari e trasferimenti fuori dall'UE</a></li>
+      <li><a href="#conservazione">Per quanto tempo</a></li>
+      <li><a href="#diritti">I tuoi diritti</a></li>
+      <li><a href="#modifiche">Modifiche all'informativa</a></li>
+    </ol>
+  </nav>
+
+  <section id="titolare">
+    <h2>1. Titolare del trattamento</h2>
+    <p>Il titolare del trattamento dei dati raccolti tramite questo sito è
+       <span class="todo">[nome e cognome o ragione sociale]</span>,
+       <span class="todo">[indirizzo]</span>,
+       e-mail <span class="todo">[indirizzo e-mail di contatto]</span>.</p>
+    <p>Per qualsiasi domanda su questa informativa o per esercitare i tuoi diritti puoi scrivere a questo indirizzo.</p>
+  </section>
+
+  <section id="dati">
+    <h2>2. Quali dati trattiamo</h2>
+
+    <h3>Dati inseriti nell'applicazione</h3>
+    <p>Pallet Packer funziona interamente nel tuo browser. Pacchi, pallet, codici spedizione e file che apri,
+       importi o salvi vengono elaborati sul tuo dispositivo e <b>non sono inviati</b> ai nostri server né a terzi.</p>
+
+    <h3>Dati di navigazione</h3>
+    <p>Come ogni sito web, il servizio di hosting che pubblica queste pagine registra automaticamente alcuni dati tecnici
+       delle richieste (indirizzo IP, data e ora, pagina richiesta, tipo di browser). Servono a fornire il sito e a
+       garantirne la sicurezza. Base giuridica: legittimo interesse del titolare (art. 6.1.f GDPR).</p>
+    <p>Per far funzionare il sito vengono scaricate anche alcune librerie da reti di distribuzione esterne
+       (la libreria per la vista 3D da jsDelivr e il componente Firebase da Google). Questi fornitori ricevono
+       l'indirizzo IP del tuo dispositivo, necessario per inviarti i file.</p>
+
+    <h3>Statistiche di utilizzo (solo con il tuo consenso)</h3>
+    <p>Se accetti i cookie di analisi, il sito usa <b>Google Analytics</b> (tramite Firebase) per raccogliere statistiche
+       aggregate: pagine visitate, durata della visita, tipo di dispositivo e browser, area geografica approssimativa.
+       Non usiamo questi dati per profilarti né per pubblicità. Base giuridica: il tuo consenso (art. 6.1.a GDPR),
+       che puoi revocare in qualsiasi momento.</p>
+  </section>
+
+  <section id="cookie">
+    <h2>3. Cookie e strumenti simili</h2>
+    <p>I cookie sono piccoli file di testo che il sito salva nel tuo browser. Questo sito usa:</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Nome</th><th>Tipo</th><th>Fornitore</th><th>Scopo</th><th>Durata</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>pp-cookie-consent</code></td>
+            <td>Tecnico (localStorage)</td>
+            <td>Pallet Packer</td>
+            <td>Ricorda se hai accettato o rifiutato i cookie di analisi.</td>
+            <td>Finché non lo cancelli</td>
+          </tr>
+          <tr>
+            <td><code>_ga</code></td>
+            <td>Analitico, di terza parte</td>
+            <td>Google</td>
+            <td>Distingue i visitatori in modo pseudonimo per le statistiche.</td>
+            <td>2 anni</td>
+          </tr>
+          <tr>
+            <td><code>_ga_&lt;ID&gt;</code></td>
+            <td>Analitico, di terza parte</td>
+            <td>Google</td>
+            <td>Mantiene lo stato della sessione per le statistiche.</td>
+            <td>2 anni</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>I cookie tecnici non richiedono il consenso. I cookie di Google Analytics vengono installati
+       <b>solo dopo che hai cliccato «Accetta»</b> nel banner; se rifiuti o chiudi senza scegliere, non vengono usati.</p>
+
+    <h3>Cambiare la tua scelta</h3>
+    <p>Puoi riaprire in qualsiasi momento il banner e modificare la tua scelta. Se rifiuti dopo aver accettato,
+       i cookie di Google Analytics vengono cancellati.</p>
+    <p><button type="button" class="btn" onclick="window.openCookiePreferences && window.openCookiePreferences()">Gestisci le preferenze cookie</button></p>
+    <p>Puoi anche cancellare o bloccare i cookie dalle impostazioni del browser
+       (<a href="https://support.google.com/chrome/answer/95647" rel="noopener" target="_blank">Chrome</a>,
+       <a href="https://support.microsoft.com/microsoft-edge/eliminare-i-cookie-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09" rel="noopener" target="_blank">Edge</a>,
+       <a href="https://support.mozilla.org/it/kb/Eliminare%20i%20cookie" rel="noopener" target="_blank">Firefox</a>,
+       <a href="https://support.apple.com/it-it/guide/safari/sfri11471/mac" rel="noopener" target="_blank">Safari</a>).</p>
+  </section>
+
+  <section id="terzi">
+    <h2>4. Destinatari e trasferimenti fuori dall'UE</h2>
+    <p>I dati possono essere trattati, come responsabili del trattamento o titolari autonomi, da:</p>
+    <ul>
+      <li><b>Render Services, Inc.</b> – hosting del sito (<a href="https://render.com/privacy" rel="noopener" target="_blank">informativa</a>);</li>
+      <li><b>Google Ireland Ltd / Google LLC</b> – Google Analytics e Firebase (<a href="https://policies.google.com/privacy?hl=it" rel="noopener" target="_blank">informativa</a>,
+          <a href="https://firebase.google.com/support/privacy" rel="noopener" target="_blank">privacy in Firebase</a>);</li>
+      <li><b>jsDelivr</b> – distribuzione della libreria per la vista 3D (<a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" rel="noopener" target="_blank">informativa</a>).</li>
+    </ul>
+    <p>Alcuni di questi fornitori hanno sede negli Stati Uniti. I trasferimenti avvengono sulla base della decisione di
+       adeguatezza della Commissione europea per i soggetti certificati nell'EU-U.S. Data Privacy Framework o, in mancanza,
+       delle clausole contrattuali tipo approvate dalla Commissione (art. 46 GDPR).</p>
+    <p>I dati non vengono venduti né diffusi.</p>
+  </section>
+
+  <section id="conservazione">
+    <h2>5. Per quanto tempo</h2>
+    <ul>
+      <li><b>Dati di navigazione</b>: per il tempo previsto dal fornitore di hosting per i registri tecnici, di norma pochi giorni o settimane.</li>
+      <li><b>Dati di Google Analytics</b>: 14 mesi, poi cancellati automaticamente.</li>
+      <li><b>Scelta sui cookie</b>: resta nel tuo browser finché non la cancelli.</li>
+    </ul>
+  </section>
+
+  <section id="diritti">
+    <h2>6. I tuoi diritti</h2>
+    <p>In qualsiasi momento puoi chiedere al titolare:</p>
+    <ul>
+      <li>l'accesso ai tuoi dati e una copia (art. 15);</li>
+      <li>la rettifica (art. 16) o la cancellazione (art. 17);</li>
+      <li>la limitazione del trattamento (art. 18) e la portabilità dei dati (art. 20);</li>
+      <li>di opporti al trattamento basato sul legittimo interesse (art. 21);</li>
+      <li>di revocare il consenso, senza conseguenze sul trattamento già avvenuto (art. 7.3).</li>
+    </ul>
+    <p>Puoi anche proporre reclamo al <a href="https://www.garanteprivacy.it" rel="noopener" target="_blank">Garante per la protezione dei dati personali</a>.</p>
+    <div class="note">Il conferimento dei dati di navigazione è necessario per visitare il sito. Il consenso ai cookie
+       di analisi è facoltativo: se lo neghi, il sito e l'applicazione funzionano allo stesso modo.</div>
+  </section>
+
+  <section id="modifiche">
+    <h2>7. Modifiche all'informativa</h2>
+    <p>Questa informativa può essere aggiornata, ad esempio se cambiano i servizi usati dal sito.
+       La data dell'ultimo aggiornamento è indicata in alto.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">Pallet Packer · <a href="./" style="color: inherit;">Home</a> · <a href="app/" style="color: inherit;">Apri l'applicazione</a></div>
+</footer>
+
+</body>
+</html>
